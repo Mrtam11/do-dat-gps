@@ -751,7 +751,7 @@ select:focus,input:focus{outline:none;border-color:#16a34a}
   </div>
   <div class="side">
     <div class="conv"><span id="convVal">0,00</span> <span id="convUnit">sào Bắc Bộ</span></div>
-    <div class="meta">Chu vi <span id="periVal">0 m</span> · Đã đi <span id="distVal">0 m</span></div>
+    <div class="meta">Chu vi <span id="periVal">0 m</span> · Đi <span id="distVal">0 m</span></div>
   </div>
   <div class="pill" id="gpsPill">GPS chưa bật</div>
 </div>
@@ -1029,7 +1029,7 @@ $("btnFinish").onclick=function(){
   state="done";keepAwake(false);stopWatch();gpsPill("GPS đã tắt","");rebuildCorners();render();setRows();
   var b=L.latLngBounds(pts.map(function(p){return[p.lat,p.lng]}));
   map.fitBounds(b.pad(0.15),{paddingTopLeft:[30,90],paddingBottomRight:[30,Math.round(window.innerHeight*0.45)]});
-  setStatus("✅ Chốt số: <b>"+fmt(Math.round(currentArea()))+" m²</b>. Kéo điểm đỏ để chỉnh bờ, hoặc lưu thửa này.");
+  setStatus("✅ Chốt <b>"+fmt(Math.round(currentArea()))+" m²</b> — kéo điểm đỏ chỉnh bờ hoặc lưu thửa.");
 };
 $("btnAgain").onclick=function(){resetAll()};
 $("btnClear").onclick=function(){resetAll();toast("Đã xoá hết điểm đo")};
