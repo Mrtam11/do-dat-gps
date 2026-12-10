@@ -729,7 +729,7 @@ select:focus,input:focus{outline:none;border-color:#16a34a}
 .note{font-size:12px;color:#9ca3af;text-align:center;margin-top:12px;line-height:1.5}
 .toast{position:fixed;left:50%;transform:translateX(-50%) translateY(20px);bottom:calc(92px + env(safe-area-inset-bottom));z-index:2000;background:#14532d;color:#fff;padding:12px 20px;border-radius:999px;font-size:14px;font-weight:700;opacity:0;pointer-events:none;transition:.25s;box-shadow:0 8px 24px rgba(0,0,0,.35);max-width:92vw;text-align:center}
 .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
-.farmer{background:#fff;border:3px solid #16a34a;border-radius:50%;width:44px;height:44px;display:flex;align-items:center;justify-content:center;font-size:24px;box-shadow:0 4px 14px rgba(0,0,0,.45)}
+.farmer{background:#fff;border:2px solid #16a34a;border-radius:50%;width:30px;height:30px;display:flex;align-items:center;justify-content:center;font-size:16px;box-shadow:0 3px 10px rgba(0,0,0,.45)}
 .corner{background:#dc2626;border:3px solid #fff;border-radius:50%;width:22px;height:22px;box-shadow:0 2px 8px rgba(0,0,0,.5);cursor:grab}
 .area-label{background:rgba(21,128,61,.92);color:#fff;border:none;border-radius:10px;padding:4px 10px;font-weight:800;font-size:14px;box-shadow:0 3px 10px rgba(0,0,0,.4);white-space:nowrap}
 .area-label:before{display:none}
@@ -857,7 +857,7 @@ var pts=[];                 // [{lat,lng}]
 var cornerMarkers=[];
 var walkedDist=0;
 var follow=true, watchId=null, lastFix=null, wakeLock=null, demoTimer=null;
-var farmer=L.marker([11.31,106.10],{icon:L.divIcon({className:"",html:'<div class="farmer">👨‍🌾</div>',iconSize:[44,44],iconAnchor:[22,22]}),interactive:false});
+var farmer=L.marker([11.31,106.10],{icon:L.divIcon({className:"",html:'<div class="farmer">👨‍🌾</div>',iconSize:[30,30],iconAnchor:[15,15]}),interactive:false});
 var accCircle=L.circle([11.31,106.10],{radius:10,color:"#16a34a",weight:1,fillColor:"#16a34a",fillOpacity:.12,interactive:false});
 var line=L.polyline([],{color:"#facc15",weight:4,opacity:.95});
 var poly=L.polygon([],{color:"#16a34a",weight:3,fillColor:"#22c55e",fillOpacity:.35});
