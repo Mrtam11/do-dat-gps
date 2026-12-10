@@ -841,8 +841,8 @@ var layers={
   str:L.tileLayer("https://mt{s}.google.com/vt/lyrs=m&x={x}&y={y}&z={z}",{subdomains:"0123",maxZoom:21,attribution:"© Google"}),
   esri:L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",{maxZoom:19,maxNativeZoom:17,attribution:"Esri World Imagery"})
 };
-var layerOrder=["sat","hyb","str","esri"],layerNames={sat:"Vệ tinh",hyb:"Vệ tinh + tên đường",str:"Bản đồ đường",esri:"Vệ tinh Esri"},layerIdx=0;
-layers.sat.addTo(map);
+var layerOrder=["hyb","sat","str","esri"],layerNames={hyb:"Vệ tinh Google Maps",sat:"Vệ tinh Google (không chữ)",str:"Bản đồ đường Google",esri:"Vệ tinh Esri"},layerIdx=0;
+layers.hyb.addTo(map);
 $("btnLayer").onclick=function(){
   map.removeLayer(layers[layerOrder[layerIdx]]);
   layerIdx=(layerIdx+1)%layerOrder.length;
