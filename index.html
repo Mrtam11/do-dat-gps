@@ -688,6 +688,14 @@ html,body{margin:0;height:100%;font-family:-apple-system,BlinkMacSystemFont,"Seg
 .mapbtns button:active{transform:scale(.94)}
 .mapbtns button.on{background:#16a34a;color:#fff}
 .sheet.compact .panel,.sheet.compact .note{display:none}
+.sheet{transition:transform .25s ease}
+.sheet.collapsed{padding-top:6px}
+.sheet.collapsed .panel,.sheet.collapsed .note,.sheet.collapsed .seg,.sheet.collapsed .subnums,.sheet.collapsed .status{display:none}
+.sheet.collapsed .bignum .val{font-size:30px}
+.sheet.collapsed .btnrow{margin-top:8px}
+.sheet.collapsed #rowIdle,.sheet.collapsed #rowDone{display:none}
+#btnSheetToggle{position:absolute;top:8px;right:12px;border:none;background:#f0fdf4;color:#15803d;border-radius:999px;padding:7px 13px;font-size:13px;font-weight:800;cursor:pointer}
+.sheet{position:fixed}
 .sheet{position:fixed;left:0;right:0;bottom:0;z-index:1000;background:#fff;border-radius:22px 22px 0 0;box-shadow:0 -6px 30px rgba(0,0,0,.35);padding:12px 16px calc(14px + env(safe-area-inset-bottom));max-height:62dvh;overflow-y:auto}
 .grab{width:44px;height:5px;border-radius:3px;background:#d1d5db;margin:0 auto 10px}
 .status{font-size:13px;color:#4b5563;text-align:center;margin:0 0 6px;min-height:17px}
@@ -752,13 +760,15 @@ select:focus,input:focus{outline:none;border-color:#16a34a}
 </div>
 
 <div class="mapbtns">
+  <button id="btnZoomIn" title="Phóng to">＋</button>
+  <button id="btnZoomOut" title="Thu nhỏ">－</button>
   <button id="btnLocate" title="Về vị trí của tôi">◎</button>
   <button id="btnLayer" title="Đổi lớp bản đồ">🛰️</button>
   <button id="btnFollow" class="on" title="Bản đồ tự bám theo tôi">🧭</button>
 </div>
 
 <div class="sheet" id="sheet">
-  <div class="grab"></div>
+  <div class="grab" id="grabBar"></div><button id="btnSheetToggle">⬇ Thu gọn</button>
   <p class="status" id="status">Bấm <b>Bắt đầu đo</b>, rồi đi quanh bờ thửa đất.</p>
   <div class="bignum"><span class="val" id="areaVal">0</span> <span class="unit">m²</span></div>
   <div class="subnums">
@@ -1163,6 +1173,21 @@ $("priceInput").addEventListener("input",function(){
   render();
 });
 $("priceUnitName").textContent=$("unitSel").options[$("unitSel").selectedIndex].dataset.name;
+$("btnSheetToggle").onclick=function(){
+  var sh=$("sheet"),c=sh.classList.toggle("collapsed");
+  this.textContent=c?"⬆ Hiện thông tin":"⬇ Thu gọn";
+  setTimeout(function(){map.invalidateSize()},280);
+};
+(function(){var y0=null,sh=$("sheet");
+  sh.addEventListener("touchstart",function(e){if(e.target.closest("button,select,input"))return;y0=e.touches[0].clientY},{passive:true});
+  sh.addEventListener("touchend",function(e){
+    if(y0===null)return;var dy=e.changedTouches[0].clientY-y0;y0=null;
+    if(dy>60&&!sh.classList.contains("collapsed"))$("btnSheetToggle").click();
+    else if(dy<-60&&sh.classList.contains("collapsed"))$("btnSheetToggle").click();
+  },{passive:true});
+})();
+$("btnZoomIn").onclick=function(){map.zoomIn()};
+$("btnZoomOut").onclick=function(){map.zoomOut()};
 renderHist();render();setRows();
 if(!window.isSecureContext)setStatus("⚠️ Mở dạng file thì GPS bị chặn — dùng <b>Chấm góc</b>/<b>Đo thử</b>, hoặc mở qua link https để đi đo thật.");
 window.__doDat={getPts:function(){return pts},area:currentArea,state:function(){return state}};
