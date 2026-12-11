@@ -704,10 +704,10 @@ body[data-s=done] .res{display:flex}
 .rc .s{font-size:12px;color:#6b7280}
 .calcbtn{border:none;background:#eef2ee;border-radius:10px;padding:7px 9px;font-size:12px;font-weight:800;color:#374151}
 /* nút bản đồ */
-.mapbtns{position:fixed;right:8px;bottom:calc(150px + env(safe-area-inset-bottom));z-index:1000;display:flex;flex-direction:column;gap:7px}
-.mapbtns button{width:40px;height:40px;border-radius:12px;border:none;background:rgba(255,255,255,.95);font-size:17px;box-shadow:0 3px 10px rgba(0,0,0,.35)}
+.mapbtns{position:fixed;right:3px;bottom:calc(150px + env(safe-area-inset-bottom));z-index:1000;display:flex;flex-direction:column;gap:5px;align-items:flex-end}
+.mapbtns button{width:33px;height:33px;border-radius:10px;border:none;background:rgba(255,255,255,.95);font-size:14px;padding:0;box-shadow:0 3px 10px rgba(0,0,0,.35)}
 .mapbtns button.on{background:#4f9a54;color:#fff}
-.mapbtns #btnSheetToggle{width:auto;padding:0 12px;font-size:13px;font-weight:800;background:#14532d;color:#fff}
+.mapbtns #btnSheetToggle{width:auto;height:33px;padding:0 8px;font-size:12px;font-weight:800;background:#14532d;color:#fff}
 /* thẻ dưới */
 .bottombar{position:fixed;left:8px;right:8px;bottom:calc(8px + env(safe-area-inset-bottom));z-index:1100;background:rgba(255,255,255,.96);border-radius:18px;padding:8px;box-shadow:0 4px 18px rgba(0,0,0,.35)}
 .cardtxt{font-size:14px;font-weight:700;color:#4b5563;padding:2px 6px 8px}
@@ -1212,8 +1212,13 @@ var secs=0,tLast=Date.now(),pd="",startMk=null,RK="doDatGps.v1.recent",firstFix=
 function mmss(s){s=Math.floor(s);return("0"+Math.floor(s/60)).slice(-2)+":"+("0"+s%60).slice(-2)}
 var pinIcon=L.divIcon({className:"",html:'<svg width="22" height="30" viewBox="0 0 22 30"><path d="M11 29C11 29 2 17 2 11a9 9 0 0118 0c0 6-9 18-9 18z" fill="#e11d48" stroke="#fff" stroke-width="2"/><circle cx="11" cy="11" r="3.5" fill="#fff"/></svg>',iconSize:[22,30],iconAnchor:[11,29]});
 var flagIcon=L.divIcon({className:"",html:'<svg width="26" height="34" viewBox="0 0 26 34"><path d="M6 2v28" stroke="#fff" stroke-width="3"/><path d="M6 3h14l-4 5 4 5H6z" fill="#e11d48" stroke="#fff"/><circle cx="6" cy="30" r="4.5" fill="#22c55e" stroke="#fff" stroke-width="2"/></svg>',iconSize:[26,34],iconAnchor:[6,30]});
-farmer.setIcon(L.divIcon({className:"",html:'<div class="fm"><div class="flipwrap"><svg width="72" height="108" viewBox="0 0 56 84"><ellipse cx="28" cy="72" rx="14" ry="3" fill="#000" opacity=".25"/><g class="bd"><g class="ar b"><rect x="15" y="27" width="6" height="18" rx="3" fill="#49522f"/><circle cx="18" cy="46" r="3" fill="#d99e6f"/></g><g class="lg b"><rect x="19" y="45" width="7" height="13" rx="3" fill="#26231c"/><rect x="20" y="56" width="6" height="13" rx="3" fill="#d99e6f"/><rect x="19" y="67" width="10" height="4" rx="2" fill="#e5e7eb"/></g><g class="lg a"><rect x="30" y="45" width="7" height="13" rx="3" fill="#15130f"/><rect x="31" y="56" width="6" height="13" rx="3" fill="#e8b999"/><rect x="30" y="67" width="10" height="4" rx="2" fill="#fff"/></g><path d="M18 25h20l2 22H17z" fill="#5a6240"/><circle cx="28" cy="20" r="7" fill="#e8b999"/><path d="M4 20L28 3l24 17Q28 26 4 20z" fill="#e9d3a0" stroke="#b8975a" stroke-width="1.5"/><path d="M28 3L16 21M28 3l12 18" stroke="#c9ad74" stroke-width="1"/><g class="ar a"><rect x="35" y="27" width="6" height="18" rx="3" fill="#66704a"/><circle cx="38" cy="46" r="3" fill="#e8b999"/></g></g><circle cx="28" cy="78" r="5" fill="#3b82f6" stroke="#fff" stroke-width="2"/></svg></div></div>',iconSize:[72,108],iconAnchor:[36,100]}));
+farmer.setIcon(L.divIcon({className:"",html:'<div class="fm"><div class="flipwrap"><svg width="44" height="66" viewBox="0 0 56 84"><ellipse cx="28" cy="72" rx="14" ry="3" fill="#000" opacity=".25"/><g class="bd"><g class="ar b"><rect x="15" y="27" width="6" height="18" rx="3" fill="#49522f"/><circle cx="18" cy="46" r="3" fill="#d99e6f"/></g><g class="lg b"><rect x="19" y="45" width="7" height="13" rx="3" fill="#26231c"/><rect x="20" y="56" width="6" height="13" rx="3" fill="#d99e6f"/><rect x="19" y="67" width="10" height="4" rx="2" fill="#e5e7eb"/></g><g class="lg a"><rect x="30" y="45" width="7" height="13" rx="3" fill="#15130f"/><rect x="31" y="56" width="6" height="13" rx="3" fill="#e8b999"/><rect x="30" y="67" width="10" height="4" rx="2" fill="#fff"/></g><path d="M18 25h20l2 22H17z" fill="#5a6240"/><circle cx="28" cy="20" r="7" fill="#e8b999"/><path d="M4 20L28 3l24 17Q28 26 4 20z" fill="#e9d3a0" stroke="#b8975a" stroke-width="1.5"/><path d="M28 3L16 21M28 3l12 18" stroke="#c9ad74" stroke-width="1"/><g class="ar a"><rect x="35" y="27" width="6" height="18" rx="3" fill="#66704a"/><circle cx="38" cy="46" r="3" fill="#e8b999"/></g></g><circle cx="28" cy="78" r="5" fill="#3b82f6" stroke="#fff" stroke-width="2"/></svg></div></div>',iconSize:[44,66],iconAnchor:[22,61]}));
 
+
+/* Giu man hinh sang khi do + tu bat lai khi quay lai trang (web khong chay GPS khi tat man hinh) */
+document.addEventListener("visibilitychange",function(){
+  if(document.visibilityState==="visible"&&state==="measuring")keepAwake(true);
+});
 /* Nong dan buoc di that: chi dua chan khi dang di chuyen, quay mat theo huong di */
 (function(){
   var last=null,lastT=0,stopTimer=null;
