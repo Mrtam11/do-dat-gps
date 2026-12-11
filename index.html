@@ -841,9 +841,9 @@ function toast(msg){var t=$("toast");t.textContent=msg;t.classList.add("show");c
 var map=L.map("map",{zoomControl:false,attributionControl:true}).setView([11.31,106.10],13);
 map.attributionControl.setPrefix(false);
 var layers={
-  sat:L.tileLayer("https://mt{s}.google.com/vt/lyrs=s&x={x}&y={y}&z={z}",{subdomains:"0123",maxZoom:21,attribution:"© Google"}),
-  hyb:L.tileLayer("https://mt{s}.google.com/vt/lyrs=y&x={x}&y={y}&z={z}",{subdomains:"0123",maxZoom:21,attribution:"© Google"}),
-  str:L.tileLayer("https://mt{s}.google.com/vt/lyrs=m&x={x}&y={y}&z={z}",{subdomains:"0123",maxZoom:21,attribution:"© Google"}),
+  sat:L.tileLayer("https://mt{s}.google.com/vt/lyrs=s&x={x}&y={y}&z={z}&scale=2",{subdomains:"0123",maxZoom:21,tileSize:512,zoomOffset:-1,attribution:"© Google"}),
+  hyb:L.tileLayer("https://mt{s}.google.com/vt/lyrs=y&x={x}&y={y}&z={z}&scale=2",{subdomains:"0123",maxZoom:21,tileSize:512,zoomOffset:-1,attribution:"© Google"}),
+  str:L.tileLayer("https://mt{s}.google.com/vt/lyrs=m&x={x}&y={y}&z={z}&scale=2",{subdomains:"0123",maxZoom:21,tileSize:512,zoomOffset:-1,attribution:"© Google"}),
   esri:L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",{maxZoom:19,maxNativeZoom:17,attribution:"Esri World Imagery"})
 };
 var layerOrder=["sat","hyb","str","esri"],layerNames={hyb:"Vệ tinh Google Maps",sat:"Vệ tinh Google (không chữ)",str:"Bản đồ đường Google",esri:"Vệ tinh Esri"},layerIdx=0;
