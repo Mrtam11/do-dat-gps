@@ -860,7 +860,7 @@ var walkedDist=0;
 var follow=true, watchId=null, lastFix=null, wakeLock=null, demoTimer=null;
 var farmer=L.marker([11.31,106.10],{icon:L.divIcon({className:"",html:'<div class="farmer">👨‍🌾</div>',iconSize:[30,30],iconAnchor:[15,15]}),interactive:false});
 var accCircle=L.circle([11.31,106.10],{radius:10,color:"#16a34a",weight:1,fillColor:"#16a34a",fillOpacity:.12,interactive:false});
-var line=L.polyline([],{color:"#facc15",weight:4,opacity:.95});
+var line=L.polyline([],{color:"#fde047",weight:5,opacity:1,lineJoin:"round",lineCap:"round"});
 var closeLine=L.polyline([],{color:"#f97316",weight:3,opacity:.9,dashArray:"8 8"});
 var poly=L.polygon([],{color:"#16a34a",weight:3,fillColor:"#22c55e",fillOpacity:.35});
 var areaTip=L.tooltip({permanent:true,direction:"center",className:"area-label",interactive:false});
@@ -915,7 +915,7 @@ function render(){
   var latlngs=pts.map(function(p){return[p.lat,p.lng]});
   line.setLatLngs(latlngs);
   var nearStart=pts.length>=3&&hav(pts[pts.length-1],pts[0])<20;
-  var closedShape=state==="done"||nearStart;
+  var closedShape=true;
   poly.setLatLngs(pts.length>=3&&closedShape?latlngs:[]);
   closeLine.setLatLngs(pts.length>=3&&!closedShape?[[pts[pts.length-1].lat,pts[pts.length-1].lng],[pts[0].lat,pts[0].lng]]:[]);
   var area=currentArea(), peri=perimeter(pts,pts.length>=3), dist=(state==="done"&&walkedDist>0)?walkedDist:perimeter(pts,false);
@@ -982,7 +982,7 @@ function pushPoint(p){
   if(mode==="walk"){
     if(rawPts.length&&hav(rawPts[rawPts.length-1],p)<1.2)return false;
     rawPts.push(p);
-    pts=simplifyLine(rawPts,0.000035);
+    pts=simplifyLine(rawPts,0.000012);
     render();return true;
   }
   if(pts.length&&hav(pts[pts.length-1],p)<1.2)return false;
@@ -1001,7 +1001,7 @@ function onFix(pos){
   if(follow&&state==="measuring")map.panTo([p.lat,p.lng],{animate:true});
   if(state==="measuring"&&mode==="walk"){
     if(c.accuracy>35){setStatus("⚠️ GPS đang yếu (±"+Math.round(c.accuracy)+" m), chờ tín hiệu tốt hơn rồi đi tiếp…");return}
-    if(pushPoint(p))setStatus("Đang đo… <b>"+pts.length+" góc</b> — đi thẳng chỉ vẽ 1 đường, quẹo góc mới vẽ tiếp.");
+    if(pushPoint(p))setStatus("Đang đo… đường vàng vẽ theo bước chân đạika, đi hết vòng rồi bấm <b>Xong</b>.");
   }
 }
 function onGpsErr(e){
@@ -1066,7 +1066,7 @@ $("btnUndo").onclick=function(){
   if(!pts.length){toast("Chưa có điểm nào");return}
   if(mode==="walk"&&state!=="done"&&rawPts.length>1){
     rawPts.splice(Math.max(0,rawPts.length-15));
-    pts=simplifyLine(rawPts,0.000035);
+    pts=simplifyLine(rawPts,0.000012);
   }else pts.pop();
   if(state==="done"&&pts.length<3)state="paused";
   rebuildCorners();render();setRows();toast("Đã xoá điểm cuối, còn "+pts.length+" điểm");
