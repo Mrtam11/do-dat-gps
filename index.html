@@ -783,7 +783,7 @@ body[data-m=tap] #btnPause,body[data-m=walk] #btnMark{display:none}
   <button id="btnLocate">◎</button><button id="btnLayer">🛰️</button><button id="btnFollow" class="on">🧭</button>
 </div>
 <div class="drawer" id="drawer">
-  <h3>Công cụ</h3>
+  <div style="display:flex;align-items:center;justify-content:space-between"><h3 style="margin:0">Công cụ</h3><button id="btnDrawerClose" style="border:none;background:#14532d;color:#fff;border-radius:10px;padding:8px 14px;font-size:13px;font-weight:800">✕ Đóng</button></div>
   <div class="toolrow"><button id="btnUndo">↩ Xoá điểm cuối</button><button id="btnDemo">🎬 Đo thử</button><button id="btnClear">🗑 Xoá hết</button></div>
   <h3>💰 Quy đổi &amp; tiền</h3>
   <div class="grid2">
@@ -1219,6 +1219,8 @@ farmer.setIcon(L.divIcon({className:"",html:'<div class="fm"><div class="flipwra
 document.addEventListener("visibilitychange",function(){
   if(document.visibilityState==="visible"&&state==="measuring")keepAwake(true);
 });
+document.getElementById("btnDrawerClose").onclick=closeDrawer;
+map.on("click",closeDrawer);
 /* Nong dan buoc di that: chi dua chan khi dang di chuyen, quay mat theo huong di */
 (function(){
   var last=null,lastT=0,stopTimer=null;
