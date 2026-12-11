@@ -678,11 +678,11 @@ html,body{margin:0;height:100%;font-family:-apple-system,BlinkMacSystemFont,"Seg
 /* Thẻ diện tích trên cùng, gọn như app trong clip */
 .topcard{position:fixed;top:calc(10px + env(safe-area-inset-top));left:10px;right:10px;z-index:1000;background:rgba(255,255,255,.96);border-radius:18px;box-shadow:0 4px 20px rgba(0,0,0,.35);padding:10px 14px;display:flex;align-items:center;gap:12px}
 .topcard .lab{font-size:11px;font-weight:700;color:#6b7280;text-transform:uppercase;letter-spacing:.4px}
-.topcard .val{font-size:34px;font-weight:900;color:#15803d;line-height:1.05;font-variant-numeric:tabular-nums;white-space:nowrap}
+.topcard .val{font-size:min(34px,9vw);font-weight:900;color:#15803d;line-height:1.05;font-variant-numeric:tabular-nums;white-space:nowrap}
 .topcard .val small{font-size:16px;color:#16a34a}
 .topcard .side{flex:1;min-width:0;text-align:right}
 .topcard .conv{font-size:15px;font-weight:800;color:#166534;font-variant-numeric:tabular-nums;white-space:nowrap}
-.topcard .meta{font-size:12px;color:#6b7280;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.topcard .meta{font-size:12px;color:#6b7280;margin-top:2px;line-height:1.35}
 .pill{white-space:nowrap;background:#f3f4f6;color:#374151;border-radius:999px;padding:5px 10px;font-size:12px;font-weight:800}
 .pill.ok{background:#16a34a;color:#fff}.pill.warn{background:#d97706;color:#fff}.pill.bad{background:#dc2626;color:#fff}
 .status{position:fixed;top:calc(96px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);z-index:1000;background:rgba(20,83,45,.88);color:#fff;border-radius:999px;padding:7px 16px;font-size:13px;font-weight:600;max-width:94vw;text-align:center;box-shadow:0 3px 12px rgba(0,0,0,.3)}
@@ -860,9 +860,10 @@ var follow=true, watchId=null, lastFix=null, wakeLock=null, demoTimer=null;
 var farmer=L.marker([11.31,106.10],{icon:L.divIcon({className:"",html:'<div class="farmer">👨‍🌾</div>',iconSize:[30,30],iconAnchor:[15,15]}),interactive:false});
 var accCircle=L.circle([11.31,106.10],{radius:10,color:"#16a34a",weight:1,fillColor:"#16a34a",fillOpacity:.12,interactive:false});
 var line=L.polyline([],{color:"#facc15",weight:4,opacity:.95});
+var closeLine=L.polyline([],{color:"#f97316",weight:3,opacity:.9,dashArray:"8 8"});
 var poly=L.polygon([],{color:"#16a34a",weight:3,fillColor:"#22c55e",fillOpacity:.35});
 var areaTip=L.tooltip({permanent:true,direction:"center",className:"area-label",interactive:false});
-line.addTo(map);poly.addTo(map);
+line.addTo(map);poly.addTo(map);closeLine.addTo(map);
 
 /* ---------- Toán địa lý (đúng, có hiệu chỉnh vĩ độ) ---------- */
 var R=6371008.8, rad=function(d){return d*Math.PI/180};
@@ -912,7 +913,10 @@ function currentArea(){return geodesicArea(pts)}
 function render(){
   var latlngs=pts.map(function(p){return[p.lat,p.lng]});
   line.setLatLngs(latlngs);
-  poly.setLatLngs(pts.length>=3?latlngs:[]);
+  var nearStart=pts.length>=3&&hav(pts[pts.length-1],pts[0])<20;
+  var closedShape=state==="done"||nearStart;
+  poly.setLatLngs(pts.length>=3&&closedShape?latlngs:[]);
+  closeLine.setLatLngs(pts.length>=3&&!closedShape?[[pts[pts.length-1].lat,pts[pts.length-1].lng],[pts[0].lat,pts[0].lng]]:[]);
   var area=currentArea(), peri=perimeter(pts,pts.length>=3), dist=(state==="done"&&walkedDist>0)?walkedDist:perimeter(pts,false);
   $("areaVal").textContent=fmt(Math.round(area));
   var sel=$("unitSel"),per=parseFloat(sel.value),uname=sel.options[sel.selectedIndex].dataset.name;
@@ -920,7 +924,7 @@ function render(){
   $("convUnit").textContent=uname;
   $("periVal").textContent=fmt(Math.round(peri))+" m";
   $("distVal").textContent=fmt(Math.round(dist))+" m";
-  if(pts.length>=3){
+  if(pts.length>=3&&closedShape){
     var c=centroid(pts);
     areaTip.setLatLng([c.lat,c.lng]).setContent(fmt(Math.round(area))+" m²");
     if(!map.hasLayer(areaTip))areaTip.addTo(map);
