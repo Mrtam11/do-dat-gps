@@ -853,7 +853,8 @@ $("btnLayer").onclick=function(){
 /* ---------- Trạng thái đo ---------- */
 var mode="walk";            // walk | tap
 var state="idle";           // idle | measuring | paused | done
-var pts=[];                 // [{lat,lng}]
+var pts=[];rawPts=[];                 // cac goc da rut gon [{lat,lng}]
+var rawPts=[];              // vet GPS tho khi di
 var cornerMarkers=[];
 var walkedDist=0;
 var follow=true, watchId=null, lastFix=null, wakeLock=null, demoTimer=null;
@@ -959,7 +960,31 @@ function rebuildCorners(){
   cornerMarkers.forEach(function(m){map.removeLayer(m)});cornerMarkers=[];
   if(mode==="tap"||state==="done")pts.forEach(function(p,i){addCornerMarker(p,i)});
 }
+
+function simplifyLine(p,eps){
+  if(p.length<3)return p.slice();
+  function dist(pt,a,b){
+    var dx=b.lng-a.lng,dy=b.lat-a.lat,L2=dx*dx+dy*dy;
+    if(!L2)return Math.hypot(pt.lng-a.lng,pt.lat-a.lat);
+    var t=Math.max(0,Math.min(1,((pt.lng-a.lng)*dx+(pt.lat-a.lat)*dy)/L2));
+    return Math.hypot(pt.lng-(a.lng+t*dx),pt.lat-(a.lat+t*dy));
+  }
+  function dp(arr){
+    if(arr.length<3)return arr;
+    var a=arr[0],b=arr[arr.length-1],idx=-1,mx=0;
+    for(var i=1;i<arr.length-1;i++){var d=dist(arr[i],a,b);if(d>mx){mx=d;idx=i}}
+    if(mx<=eps)return[a,b];
+    return dp(arr.slice(0,idx+1)).slice(0,-1).concat(dp(arr.slice(idx)));
+  }
+  return dp(p);
+}
 function pushPoint(p){
+  if(mode==="walk"){
+    if(rawPts.length&&hav(rawPts[rawPts.length-1],p)<1.2)return false;
+    rawPts.push(p);
+    pts=simplifyLine(rawPts,0.000035);
+    render();return true;
+  }
   if(pts.length&&hav(pts[pts.length-1],p)<1.2)return false;
   pts.push(p);render();return true;
 }
@@ -976,7 +1001,7 @@ function onFix(pos){
   if(follow&&state==="measuring")map.panTo([p.lat,p.lng],{animate:true});
   if(state==="measuring"&&mode==="walk"){
     if(c.accuracy>35){setStatus("⚠️ GPS đang yếu (±"+Math.round(c.accuracy)+" m), chờ tín hiệu tốt hơn rồi đi tiếp…");return}
-    if(pushPoint(p))setStatus("Đang đo… <b>"+pts.length+" điểm</b> — đi hết vòng quanh bờ rồi bấm <b>Xong</b>.");
+    if(pushPoint(p))setStatus("Đang đo… <b>"+pts.length+" góc</b> — đi thẳng chỉ vẽ 1 đường, quẹo góc mới vẽ tiếp.");
   }
 }
 function onGpsErr(e){
@@ -1009,12 +1034,12 @@ $("btnFollow").onclick=function(){follow=!follow;this.classList.toggle("on",foll
 
 /* ---------- Điều khiển đo ---------- */
 function resetAll(keepMode){
-  stopDemo();pts=[];walkedDist=0;state="idle";rebuildCorners();render();setRows();
+  stopDemo();pts=[];rawPts=[];walkedDist=0;state="idle";rebuildCorners();render();setRows();
   setStatus(mode==="tap"?"Bấm <b>Bắt đầu chấm góc</b>, rồi chạm từng góc thửa trên bản đồ.":"Bấm <b>Bắt đầu đo</b>, rồi đi quanh bờ thửa đất.");
 }
 function closeDrawer(){$("drawer").classList.remove("open");$("btnSheetToggle").textContent="☰ Thêm"}
 $("btnStart").onclick=function(){closeDrawer();
-  pts=[];walkedDist=0;state="measuring";rebuildCorners();render();setRows();keepAwake(true);
+  pts=[];rawPts=[];walkedDist=0;state="measuring";rebuildCorners();render();setRows();keepAwake(true);
   if(mode==="walk"){
     startWatch();
     if(lastFix){map.setView([lastFix.p.lat,lastFix.p.lng],19);pushPoint(lastFix.p)}
@@ -1028,7 +1053,7 @@ $("btnPause").onclick=function(){
 };
 $("btnFinish").onclick=function(){
   if(pts.length<3){toast("Chưa đủ điểm để khép thửa (cần ít nhất 3 góc)");return}
-  walkedDist=perimeter(pts,false);
+  walkedDist=perimeter(rawPts.length?rawPts:pts,false);
   if(pts.length>40)pts=simplifyPts(pts,0.000025);
   state="done";keepAwake(false);stopWatch();gpsPill("GPS đã tắt","");rebuildCorners();render();setRows();
   var b=L.latLngBounds(pts.map(function(p){return[p.lat,p.lng]}));
@@ -1039,7 +1064,11 @@ $("btnAgain").onclick=function(){resetAll()};
 $("btnClear").onclick=function(){resetAll();toast("Đã xoá hết điểm đo")};
 $("btnUndo").onclick=function(){
   if(!pts.length){toast("Chưa có điểm nào");return}
-  pts.pop();if(state==="done"&&pts.length<3)state="paused";
+  if(mode==="walk"&&state!=="done"&&rawPts.length>1){
+    rawPts.splice(Math.max(0,rawPts.length-15));
+    pts=simplifyLine(rawPts,0.000035);
+  }else pts.pop();
+  if(state==="done"&&pts.length<3)state="paused";
   rebuildCorners();render();setRows();toast("Đã xoá điểm cuối, còn "+pts.length+" điểm");
 };
 function setMode(m){
@@ -1060,7 +1089,7 @@ map.on("click",function(e){
 /* ---------- Đo thử mô phỏng ---------- */
 function stopDemo(){if(demoTimer){clearInterval(demoTimer);demoTimer=null}}
 $("btnDemo").onclick=function(){closeDrawer();
-  stopDemo();pts=[];walkedDist=0;state="measuring";mode="walk";
+  stopDemo();pts=[];rawPts=[];walkedDist=0;state="measuring";mode="walk";
   $("modeWalk").classList.add("on");$("modeTap").classList.remove("on");
   rebuildCorners();render();setRows();
   var c=map.getCenter(),lat0=c.lat,lng0=c.lng;
@@ -1102,7 +1131,7 @@ function renderHist(){
     d.querySelector(".nm").textContent=it.name;
     d.querySelector(".mt").textContent=fmt(Math.round(it.area))+" m² · chu vi "+fmt(Math.round(it.peri))+" m · "+it.date;
     d.querySelector(".h-load").onclick=function(){closeDrawer();
-      stopDemo();pts=it.pts.slice();state="done";rebuildCorners();render();setRows();
+      stopDemo();pts=it.pts.slice();rawPts=pts.slice();state="done";rebuildCorners();render();setRows();
       map.fitBounds(L.latLngBounds(pts.map(function(p){return[p.lat,p.lng]})).pad(0.15),{paddingTopLeft:[30,90],paddingBottomRight:[30,Math.round(window.innerHeight*0.45)]});
       setStatus("Đang xem thửa <b>"+it.name+"</b> — "+fmt(Math.round(it.area))+" m².");
       window.scrollTo(0,0);
