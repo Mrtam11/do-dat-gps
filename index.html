@@ -817,6 +817,7 @@ body[data-m=tap] #btnPause,body[data-m=walk] #btnMark{display:none}
   <div class="btnrow hidden" id="rowMeasuring">
     <button class="btn btn-main" id="btnMark">📍 Chấm góc ở đây</button>
     <button class="btn btn-main" id="btnPause">⏸ Tạm dừng</button>
+    <button class="btn" id="btnCloseLoop" style="background:#f59e0b;color:#fff">⛓ Khép vòng</button>
     <button class="btn btn-stop" id="btnFinish">✓ Đo xong</button>
   </div>
   <div class="btnrow hidden" id="rowDone"><button class="btn btn-main" id="btnSave">💾 Lưu</button><button class="btn btn-ghost" id="btnAgain">↻ Đo lại</button></div>
@@ -1221,6 +1222,15 @@ document.addEventListener("visibilitychange",function(){
 });
 document.getElementById("btnDrawerClose").onclick=closeDrawer;
 map.on("click",closeDrawer);
+
+/* Nut Khep vong: noi diem cuoi ve dung diem dau, khong phai keo tay */
+document.getElementById("btnCloseLoop").onclick=function(){
+  if(pts.length<3){toast("Chưa đủ điểm để khép vòng");return}
+  var start={lat:pts[0].lat,lng:pts[0].lng};
+  rawPts.push(start);pts.push(start);
+  render();
+  document.getElementById("btnFinish").click();
+};
 /* Nong dan buoc di that: chi dua chan khi dang di chuyen, quay mat theo huong di */
 (function(){
   var last=null,lastT=0,stopTimer=null;
@@ -1259,7 +1269,7 @@ function ui(){
   $("hTitle").textContent=big?fmt(Math.round(a))+" m²":(mode==="tap"?"Đứng ở từng góc bờ rồi chấm góc":"Đi quanh bờ để ra diện tích");
   $("hTitle").className="ht"+(big?" big":"");
   $("resNum").textContent=fmt(a/per,2);$("resM2").textContent=fmt(Math.round(a));$("unitSel2").value=$("unitSel").value;
-  $("btnFinish").style.display=pts.length>=3?"":"none";
+  $("btnFinish").style.display=pts.length>=3?"":"none";var _cl=$("btnCloseLoop");if(_cl)_cl.style.display=pts.length>=3?"":"none";
   if(pts.length&&state!=="idle"){if(!startMk)startMk=L.marker([0,0],{icon:flagIcon,interactive:false,zIndexOffset:-500}).addTo(map);startMk.setLatLng([pts[0].lat,pts[0].lng])}
   else if(startMk){map.removeLayer(startMk);startMk=null}
   if($("calc").classList.contains("open"))calcUi();
